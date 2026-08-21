@@ -2,58 +2,63 @@ package com.securevault.controller;
 
 import com.securevault.dto.CredentialRequest;
 import com.securevault.dto.CredentialResponse;
-import com.securevault.entity.Category;
-import com.securevault.service.CredentialService;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-import com.securevault.response.ApiResponse;
 import com.securevault.dto.PaginatedResponse;
-import org.springframework.cache.annotation.Cacheable;
+import com.securevault.entity.Category;
+import com.securevault.response.ApiResponse;
+import com.securevault.service.CredentialService;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
 import java.util.List;
-import lombok.extern.slf4j.Slf4j;
 
-
-@Slf4j
 @RestController
 @RequestMapping("/api/vault")
 public class CredentialController {
 
     private final CredentialService credentialService;
 
-    public CredentialController(CredentialService credentialService) {
+    public CredentialController(
+            CredentialService credentialService) {
+
         this.credentialService = credentialService;
     }
 
-    // Create Credential
+    // =========================================================
+    // CREATE
+    // =========================================================
+
     @PostMapping
-    public ResponseEntity<ApiResponse<CredentialResponse>> addCredential(
+    public ResponseEntity<ApiResponse<CredentialResponse>>
+    addCredential(
             @RequestBody CredentialRequest request,
             Principal principal) {
 
-        log.info("Request Thread : {}",
-                Thread.currentThread().getName());
+        CredentialResponse response =
+                credentialService.addCredential(
+                        request,
+                        principal.getName()
+                );
 
-        CredentialResponse response = credentialService.addCredential(
-                request,
-                principal.getName());
-
-        ApiResponse<CredentialResponse> apiResponse =
+        return ResponseEntity.ok(
                 new ApiResponse<>(
                         true,
                         "Credential Saved Successfully",
                         response
-                );
-
-        return ResponseEntity.ok(apiResponse);
+                )
+        );
     }
 
-    // Get All Credentials / Filter by Category
+    // =========================================================
+    // GET / FILTER / PAGINATION
+    // =========================================================
+
     @GetMapping
-    public ResponseEntity<ApiResponse<PaginatedResponse<CredentialResponse>>> getCredentials(
+    public ResponseEntity<
+            ApiResponse<PaginatedResponse<CredentialResponse>>
+            > getCredentials(
 
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
@@ -65,8 +70,7 @@ public class CredentialController {
             @RequestParam(required = false) String username,
             @RequestParam(required = false) String website,
 
-            Principal principal
-    ) {
+            Principal principal) {
 
         PaginatedResponse<CredentialResponse> response =
                 credentialService.getCredentials(
@@ -81,55 +85,71 @@ public class CredentialController {
                         website
                 );
 
-        ApiResponse<PaginatedResponse<CredentialResponse>> apiResponse =
+        return ResponseEntity.ok(
                 new ApiResponse<>(
                         true,
                         "Credentials fetched successfully",
                         response
-                );
-
-        return ResponseEntity.ok(apiResponse);
+                )
+        );
     }
 
-    // Get Credential Categories
+    // =========================================================
+    // CATEGORIES
+    // =========================================================
+
     @GetMapping("/categories")
-    public ResponseEntity<ApiResponse<List<Category>>> getCategories() {
-
-        List<Category> categories = credentialService.getCategories();
-
-        ApiResponse<List<Category>> apiResponse =
-                new ApiResponse<>(
-                        true,
-                        "Categories fetched successfully",
-                        categories
-                );
-
-        return ResponseEntity.ok(apiResponse);
-    }
-
-    @PutMapping("/{credentialId}/restore")
-    public ResponseEntity<ApiResponse<String>> restoreCredential(
-            @PathVariable Long credentialId,
-            Authentication authentication) {
-
-        credentialService.restoreCredential(
-                credentialId,
-                authentication.getName());
+    public ResponseEntity<ApiResponse<List<Category>>>
+    getCategories() {
 
         return ResponseEntity.ok(
                 new ApiResponse<>(
                         true,
-                        "Credential restored successfully",
-                        null
-                ));
+                        "Categories fetched successfully",
+                        credentialService.getCategories()
+                )
+        );
     }
 
+    // =========================================================
+    // SEARCH
+    // =========================================================
+
+    @GetMapping("/search")
+    public ResponseEntity<ApiResponse<List<CredentialResponse>>>
+    searchCredentials(
+            @RequestParam String keyword,
+            Principal principal) {
+
+        List<CredentialResponse> response =
+                credentialService.searchCredentials(
+                        principal.getName(),
+                        keyword
+                );
+
+        return ResponseEntity.ok(
+                new ApiResponse<>(
+                        true,
+                        "Search completed successfully",
+                        response
+                )
+        );
+    }
+
+    // =========================================================
+    // RECYCLE BIN
+    // =========================================================
+
     @GetMapping("/recycle-bin")
-    public ResponseEntity<ApiResponse<List<CredentialResponse>>> getRecycleBin(
+    public ResponseEntity<
+            ApiResponse<List<CredentialResponse>>
+            > getRecycleBin(
             Authentication authentication) {
 
         List<CredentialResponse> credentials =
-                credentialService.getDeletedCredentials(authentication.getName());
+                credentialService.getDeletedCredentials(
+                        authentication.getName()
+                );
 
         return ResponseEntity.ok(
                 new ApiResponse<>(
@@ -140,115 +160,170 @@ public class CredentialController {
         );
     }
 
-    // Get Credential By Id
+    // =========================================================
+    // GET BY ID
+    // =========================================================
+
     @GetMapping("/{credentialId}")
-    public ResponseEntity<ApiResponse<CredentialResponse>> getCredentialById(
+    public ResponseEntity<ApiResponse<CredentialResponse>>
+    getCredentialById(
             @PathVariable Long credentialId,
             Principal principal) {
 
-        CredentialResponse response = credentialService.getCredentialById(
-                credentialId,
-                principal.getName());
+        CredentialResponse response =
+                credentialService.getCredentialById(
+                        credentialId,
+                        principal.getName()
+                );
 
-        ApiResponse<CredentialResponse> apiResponse =
+        return ResponseEntity.ok(
                 new ApiResponse<>(
                         true,
                         "Credential fetched successfully",
                         response
-                );
-
-        return ResponseEntity.ok(apiResponse);
+                )
+        );
     }
 
-    // Search Credential
-    @GetMapping("/search")
-    public ResponseEntity<ApiResponse<List<CredentialResponse>>> searchCredentials(
-            @RequestParam String keyword,
-            Principal principal) {
+    // =========================================================
+    // UPDATE
+    // =========================================================
 
-        List<CredentialResponse> response =
-                credentialService.searchCredentials(
-                        principal.getName(),
-                        keyword);
-
-        ApiResponse<List<CredentialResponse>> apiResponse =
-                new ApiResponse<>(
-                        true,
-                        "Search completed successfully",
-                        response
-                );
-
-        return ResponseEntity.ok(apiResponse);
-    }
-
-    // Update Credential
     @PutMapping("/{credentialId}")
-    public ResponseEntity<ApiResponse<CredentialResponse>> updateCredential(
+    public ResponseEntity<ApiResponse<CredentialResponse>>
+    updateCredential(
             @PathVariable Long credentialId,
             @RequestBody CredentialRequest request,
             Principal principal) {
 
-        log.info("Request Thread : {}",
-                Thread.currentThread().getName());
+        CredentialResponse response =
+                credentialService.updateCredential(
+                        credentialId,
+                        principal.getName(),
+                        request
+                );
 
-        CredentialResponse response = credentialService.updateCredential(
-                credentialId,
-                principal.getName(),
-                request);
-
-        ApiResponse<CredentialResponse> apiResponse =
+        return ResponseEntity.ok(
                 new ApiResponse<>(
                         true,
                         "Credential Updated Successfully",
                         response
-                );
-
-        return ResponseEntity.ok(apiResponse);
+                )
+        );
     }
 
-    // Delete Credential
+    // =========================================================
+    // FAVORITE
+    // =========================================================
+
+    @PutMapping("/{credentialId}/favorite")
+    public ResponseEntity<ApiResponse<CredentialResponse>>
+    toggleFavorite(
+            @PathVariable Long credentialId,
+            Authentication authentication) {
+
+        CredentialResponse response =
+                credentialService.toggleFavorite(
+                        credentialId,
+                        authentication.getName()
+                );
+
+        String message =
+                Boolean.TRUE.equals(response.getFavorite())
+                        ? "Credential added to favorites"
+                        : "Credential removed from favorites";
+
+        return ResponseEntity.ok(
+                new ApiResponse<>(
+                        true,
+                        message,
+                        response
+                )
+        );
+    }
+
+    // =========================================================
+    // SOFT DELETE
+    // =========================================================
+
     @DeleteMapping("/{credentialId}")
-    public ResponseEntity<ApiResponse<Void>> deleteCredential(
+    public ResponseEntity<ApiResponse<Void>>
+    deleteCredential(
             @PathVariable Long credentialId,
             Principal principal) {
 
-        log.info("Request Thread : {}",
-                Thread.currentThread().getName());
-
         credentialService.deleteCredential(
                 credentialId,
-                principal.getName());
+                principal.getName()
+        );
 
-        ApiResponse<Void> apiResponse =
+        return ResponseEntity.ok(
                 new ApiResponse<>(
                         true,
                         "Credential deleted successfully",
                         null
-                );
-
-        return ResponseEntity.ok(apiResponse);
+                )
+        );
     }
 
+    // =========================================================
+    // RESTORE
+    // =========================================================
+
+    @PutMapping("/{credentialId}/restore")
+    public ResponseEntity<ApiResponse<String>>
+    restoreCredential(
+            @PathVariable Long credentialId,
+            Authentication authentication) {
+
+        credentialService.restoreCredential(
+                credentialId,
+                authentication.getName()
+        );
+
+        return ResponseEntity.ok(
+                new ApiResponse<>(
+                        true,
+                        "Credential restored successfully",
+                        null
+                )
+        );
+    }
+
+    // =========================================================
+    // PERMANENT DELETE
+    // =========================================================
+
     @DeleteMapping("/{credentialId}/permanent")
-    public ResponseEntity<ApiResponse<String>> permanentlyDeleteCredential(
+    public ResponseEntity<ApiResponse<String>>
+    permanentlyDeleteCredential(
             @PathVariable Long credentialId,
             Authentication authentication) {
 
         credentialService.permanentlyDeleteCredential(
                 credentialId,
-                authentication.getName());
+                authentication.getName()
+        );
 
         return ResponseEntity.ok(
                 new ApiResponse<>(
                         true,
                         "Credential permanently deleted",
                         null
-                ));
+                )
+        );
     }
 
-    // Logged In User
+    // =========================================================
+    // CURRENT USER
+    // =========================================================
+
     @GetMapping("/me")
-    public ResponseEntity<String> me(Principal principal) {
-        return ResponseEntity.ok(principal.getName());
+    public ResponseEntity<String> me(
+            Principal principal) {
+
+        return ResponseEntity.ok(
+                principal.getName()
+        );
     }
 }

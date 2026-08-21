@@ -14,6 +14,7 @@ import Settings from "./pages/Settings";
 import ForgotPassword from "./pages/auth/ForgotPassword";
 import ResetPassword from "./pages/auth/ResetPassword";
 import MfaVerify from "./pages/auth/MfaVerify";
+import RecycleBin from "./pages/RecycleBin";
 
 export default function App() {
   return (
@@ -30,6 +31,7 @@ export default function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/vault" element={<Vault />} />
           <Route path="/generator" element={<PasswordGenerator />} />
+          <Route path="/recycle-bin" element={<RecycleBin />} />
           <Route path="/sharing" element={<Sharing />} />
           <Route path="/security" element={<Security />} />
           <Route path="/audit-logs" element={<AuditLogs />} />

@@ -22,11 +22,14 @@ public class CredentialMapper {
         response.setUsername(credential.getUsername());
 
         // Return decrypted password
-        response.setPassword(AESUtil.decrypt(credential.getPassword()));
+        response.setPassword(
+                AESUtil.decrypt(credential.getPassword())
+        );
 
         response.setWebsite(credential.getWebsite());
         response.setNotes(credential.getNotes());
         response.setCategory(credential.getCategory());
+        response.setFavorite(credential.getFavorite());
 
         return response;
     }

@@ -13,6 +13,7 @@ import {
   Settings,
   ShieldCheck,
   Share2,
+  Trash2,
   Vault,
   X
 } from "lucide-react";
@@ -37,6 +38,7 @@ export default function AppLayout() {
   const navItems = [
     { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
     { label: "Vault", path: "/vault", icon: Vault },
+    { label: "Recycle Bin", path: "/recycle-bin", icon: Trash2 },
     { label: "Password Generator", path: "/generator", icon: KeyRound },
     { label: "Sharing", path: "/sharing", icon: Share2 },
     { label: "Security", path: "/security", icon: ShieldCheck },

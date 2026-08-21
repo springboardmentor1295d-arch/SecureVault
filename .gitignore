@@ -31,3 +31,4 @@ src/main/resources/application.properties
 .LSOverride
 
 .tools/
+*.jar

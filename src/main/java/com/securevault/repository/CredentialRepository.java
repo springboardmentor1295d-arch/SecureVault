@@ -1,18 +1,18 @@
 package com.securevault.repository;
 
-import org.springframework.data.jpa.repository.JpaRepository;
-
-import java.util.List;
-import java.util.Optional;
 import com.securevault.entity.Category;
 import com.securevault.entity.Credential;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
-import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
-import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
+import java.util.Optional;
 
 public interface CredentialRepository
         extends JpaRepository<Credential, Long>,
@@ -24,15 +24,19 @@ public interface CredentialRepository
     );
 
     @Query("""
-SELECT c FROM Credential c
-WHERE c.user.id = :userId
-AND (LOWER(c.title) LIKE LOWER(CONCAT('%', :keyword, '%'))
-OR LOWER(c.username) LIKE LOWER(CONCAT('%', :keyword, '%'))
-OR LOWER(c.website) LIKE LOWER(CONCAT('%', :keyword, '%')))
-""")
+        SELECT c FROM Credential c
+        WHERE c.user.id = :userId
+        AND c.deleted = false
+        AND (
+            LOWER(c.title) LIKE LOWER(CONCAT('%', :keyword, '%'))
+            OR LOWER(c.username) LIKE LOWER(CONCAT('%', :keyword, '%'))
+            OR LOWER(c.website) LIKE LOWER(CONCAT('%', :keyword, '%'))
+        )
+        """)
     List<Credential> searchCredential(
             @Param("userId") Long userId,
-            @Param("keyword") String keyword);
+            @Param("keyword") String keyword
+    );
 
     List<Credential> findByUserIdAndDeletedFalse(Long userId);
 
@@ -42,9 +46,16 @@ OR LOWER(c.website) LIKE LOWER(CONCAT('%', :keyword, '%')))
 
     List<Credential> findByWebsiteContainingIgnoreCase(String website);
 
-    List<Credential> findByUserIdAndCategory(Long userId, Category category);
+    List<Credential> findByUserIdAndCategory(
+            Long userId,
+            Category category
+    );
 
     long countByUserId(Long userId);
+
+    long countByUserIdAndFavoriteTrueAndDeletedFalse(
+            Long userId
+    );
 
     @Override
     @EntityGraph(attributePaths = "user")
@@ -60,4 +71,3 @@ OR LOWER(c.website) LIKE LOWER(CONCAT('%', :keyword, '%')))
             Long userId
     );
 }
-

@@ -11,3 +11,5 @@ export const permanentlyDeleteCredential = (id) => api.delete(`/api/vault/${id}/
 export const searchCredentials = (keyword) =>
   api.get("/api/vault/search", { params: { keyword } });
 export const getCategories = () => api.get("/api/vault/categories");
+export const toggleFavorite = (id) =>
+  api.put(`/api/vault/${id}/favorite`);

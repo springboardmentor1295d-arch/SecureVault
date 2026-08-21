@@ -1,9 +1,10 @@
 package com.securevault.entity;
 
 import jakarta.persistence.*;
+
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "credentials")
@@ -39,6 +40,9 @@ public class Credential {
     private Boolean deleted = false;
 
     private LocalDateTime deletedAt;
+
+    @Column(nullable = false)
+    private Boolean favorite = false;
 
     @OneToMany(
             mappedBy = "credential",
@@ -140,5 +144,13 @@ public class Credential {
 
     public void setDeletedAt(LocalDateTime deletedAt) {
         this.deletedAt = deletedAt;
+    }
+
+    public Boolean getFavorite() {
+        return favorite;
+    }
+
+    public void setFavorite(Boolean favorite) {
+        this.favorite = favorite;
     }
 }

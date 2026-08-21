@@ -15,13 +15,21 @@ public class CredentialResponse implements Serializable {
     private String website;
     private String notes;
     private Category category;
+    private Boolean favorite;
 
     public CredentialResponse() {
     }
 
-    public CredentialResponse(Long id, String title, String username,
-                              String password, String website,
-                              String notes, Category category) {
+    public CredentialResponse(
+            Long id,
+            String title,
+            String username,
+            String password,
+            String website,
+            String notes,
+            Category category,
+            Boolean favorite
+    ) {
         this.id = id;
         this.title = title;
         this.username = username;
@@ -29,6 +37,7 @@ public class CredentialResponse implements Serializable {
         this.website = website;
         this.notes = notes;
         this.category = category;
+        this.favorite = favorite;
     }
 
     public Long getId() {
@@ -85,5 +94,13 @@ public class CredentialResponse implements Serializable {
 
     public void setCategory(Category category) {
         this.category = category;
+    }
+
+    public Boolean getFavorite() {
+        return favorite;
+    }
+
+    public void setFavorite(Boolean favorite) {
+        this.favorite = favorite;
     }
 }

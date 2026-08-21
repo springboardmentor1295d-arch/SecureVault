@@ -41,5 +41,11 @@ public interface CredentialShareRepository extends JpaRepository<CredentialShare
             @Param("userId") Long userId
     );
 
-    List<CredentialShare> findByOwnerIdAndActiveTrue(Long ownerId);
+    List<CredentialShare> findByOwnerIdAndActiveTrue(
+            Long ownerId
+    );
+
+    void deleteByCredentialId(
+            Long credentialId
+    );
 }
