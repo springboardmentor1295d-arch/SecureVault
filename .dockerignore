@@ -1,0 +1,13 @@
+.git
+.gitignore
+.github
+.idea
+.vscode
+node_modules
+frontend/node_modules
+frontend/dist
+target/*.original
+*.log
+.env
+.env.*
+README*
