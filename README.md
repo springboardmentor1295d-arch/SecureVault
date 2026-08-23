@@ -1,4 +1,5 @@
 # SecureVault
+<<<<<<< HEAD
 
 A full-stack password vault & credential management system, built for the Infosys Springboard Java Full Stack virtual internship.
 
@@ -45,3 +46,6 @@ Built in phases against a defined roadmap (auth/vault core, API hardening, passw
 ## License
 
 MIT — see [LICENSE](LICENSE).
+=======
+A Full-Stack Password Vault &amp; Credential Management System
+>>>>>>> upstream/main
