@@ -1,0 +1,2 @@
+import React, { useState } from "react";
+export default function MFA(){const [code,setCode]=useState("");return <div className="panel narrow"><span className="eyebrow">MULTI-FACTOR AUTHENTICATION</span><h2>Verify your code</h2><p className="muted">Enter the verification code provided by the backend MFA flow.</p><input value={code} onChange={e=>setCode(e.target.value)} placeholder="123456"/><button className="primary full" onClick={()=>alert("MFA endpoint must be enabled in the existing backend to submit this code.")}>Verify</button></div>}
