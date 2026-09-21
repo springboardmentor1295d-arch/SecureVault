@@ -1,50 +1,73 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<configuration scan="true" scanPeriod="60 seconds">
 
-    <property name="LOG_PATH" value="logs"/>
-    <property name="APP_NAME" value="securevault"/>
+<configuration>
 
-    <!-- ========== Console ========== -->
-    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+    <!-- ============================= -->
+    <!-- Console Logging               -->
+    <!-- ============================= -->
+
+    <appender name="CONSOLE"
+              class="ch.qos.logback.core.ConsoleAppender">
+
         <encoder>
-            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
-            <charset>UTF-8</charset>
+            <pattern>
+                %d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n
+            </pattern>
         </encoder>
+
     </appender>
 
-    <!-- ========== File (daily roll + size + 7-day retention) ========== -->
-    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
-        <file>${LOG_PATH}/${APP_NAME}.log</file>
-        <append>true</append>
-        <encoder>
-            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
-            <charset>UTF-8</charset>
-        </encoder>
-        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
-            <!-- Daily rolling with index when size limit is hit -->
-            <fileNamePattern>${LOG_PATH}/${APP_NAME}.%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+
+    <!-- ============================= -->
+    <!-- Rolling File Logging          -->
+    <!-- ============================= -->
+
+    <appender name="FILE"
+              class="ch.qos.logback.core.rolling.RollingFileAppender">
+
+        <!-- Current log file -->
+        <file>logs/securevault.log</file>
+
+        <rollingPolicy
+                class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+
+            <!-- Daily rolling + history -->
+            <fileNamePattern>
+                logs/securevault.%d{yyyy-MM-dd}.%i.log
+            </fileNamePattern>
+
+            <!-- Maximum size of one log file -->
             <maxFileSize>10MB</maxFileSize>
+
+            <!-- Keep logs for 7 days -->
             <maxHistory>7</maxHistory>
+
+            <!-- Prevent unlimited total log storage -->
             <totalSizeCap>100MB</totalSizeCap>
-            <cleanHistoryOnStart>false</cleanHistoryOnStart>
+
         </rollingPolicy>
+
+        <encoder>
+            <pattern>
+                %d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n
+            </pattern>
+        </encoder>
+
     </appender>
 
-    <!-- Application loggers -->
-    <logger name="com.example.securevault" level="INFO" additivity="false">
-        <appender-ref ref="CONSOLE"/>
-        <appender-ref ref="FILE"/>
-    </logger>
-
-    <!-- Keep framework noise down in production-style logging -->
-    <logger name="org.hibernate.SQL" level="WARN"/>
-    <logger name="org.hibernate.orm.jdbc.bind" level="WARN"/>
-    <logger name="org.hibernate.stat" level="WARN"/>
-    <logger name="org.springframework.security" level="WARN"/>
+    <!-- Credential service debug logging -->
+    <logger name="com.securevault.service.impl.CredentialServiceImpl"
+            level="DEBUG"/>
+    <!-- ============================= -->
+    <!-- Root Logger                   -->
+    <!-- ============================= -->
 
     <root level="INFO">
+
         <appender-ref ref="CONSOLE"/>
+
         <appender-ref ref="FILE"/>
+
     </root>
 
 </configuration>
